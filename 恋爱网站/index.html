@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Our Love">
+    <link rel="apple-touch-icon" href="icon.jpg">
+
+    <title>我们的恋爱纪实</title>
+    
+    <style>
+        /* --- 基础样式 --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            background-color: #fcf9f9;
+            color: #333;
+            overflow-x: hidden;
+            padding-bottom: 50px; 
+            position: relative;
+        }
+
+        /* --- 樱花容器 --- */
+        .sakura-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999;
+        }
+        .sakura {
+            position: absolute; background: rgba(255, 183, 197, 0.8);
+            border-radius: 100% 0 100% 0; box-shadow: 0 0 5px rgba(255, 183, 197, 0.5);
+        }
+
+        /* --- 顶部封面区 --- */
+        .hero {
+            height: 50vh; background-image: url('cover.jpg'); background-size: cover;
+            background-position: center; display: flex; align-items: flex-end;
+            padding: 30px; position: relative;
+        }
+        .hero::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); z-index: 1;
+        }
+        .hero-content { position: relative; z-index: 2; color: white; }
+        .hero h1 { font-size: 28px; font-weight: 600; margin-bottom: 5px; }
+        .hero p { font-size: 14px; opacity: 0.9; }
+
+        /* --- 原生音频播放器样式 --- */
+        .audio-container {
+            margin: 20px; background: white; border-radius: 15px; padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: flex; justify-content: center;
+        }
+        audio { width: 100%; outline: none; }
+        audio::-webkit-media-controls-panel { background-color: #fff0f5; }
+
+        /* --- 计时器卡片 --- */
+        .timer-card {
+            background: white; border-radius: 20px; padding: 25px;
+            margin: -20px 20px 20px 20px; position: relative; z-index: 3;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center;
+        }
+        .timer-card h2 { font-size: 14px; color: #ff4d6d; letter-spacing: 1px; margin-bottom: 15px; }
+        .time-box { display: flex; justify-content: space-around; }
+        .time-item { display: flex; flex-direction: column; }
+        .time-num { font-size: 26px; font-weight: 700; color: #2b2b2b; }
+        .time-label { font-size: 12px; color: #888; margin-top: 4px; }
+
+        /* --- 时光轴 --- */
+        .section-title { margin: 30px 20px 10px 20px; font-size: 18px; color: #2b2b2b; font-weight: 600; }
+        .timeline { margin: 0 20px; border-left: 2px solid #ff4d6d; padding-left: 20px; }
+        .timeline-item { margin-bottom: 25px; position: relative; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -27px; top: 0; width: 12px; height: 12px;
+            background: #ff4d6d; border-radius: 50%; border: 2px solid #fcf9f9;
+        }
+        .timeline-date { font-size: 13px; color: #ff4d6d; font-weight: bold; margin-bottom: 8px; }
+        .timeline-content {
+            background: white; padding: 15px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); font-size: 14px; line-height: 1.6; color: #555;
+        }
+        .timeline-content img { width: 100%; border-radius: 8px; margin-top: 10px; }
+
+        /* --- 互动盲盒小游戏样式 --- */
+        .game-box {
+            background: white; border-radius: 20px; padding: 25px;
+            margin: 0 20px 20px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center; position: relative; z-index: 3;
+        }
+        .game-title { font-size: 16px; color: #ff4d6d; font-weight: bold; margin-bottom: 15px; }
+        .game-btn {
+            background: #ff4d6d; color: white; border: none; padding: 10px 25px;
+            border-radius: 30px; font-size: 14px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 77, 109, 0.3); transition: transform 0.2s;
+        }
+        .game-btn:active { transform: scale(0.95); }
+        .game-result {
+            margin-top: 15px; font-size: 14px; color: #555; min-height: 40px;
+            display: flex; align-items: center; justify-content: center; font-weight: 500;
+        }
+
+        /* --- 3D 翻转拍立得特效 --- */
+        .polaroid-wrapper {
+            perspective: 1000px; margin-top: 15px; width: 100%; max-width: 280px; 
+            aspect-ratio: 3 / 4; margin-left: auto; margin-right: auto; cursor: pointer;
+        }
+        .polaroid-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            transform-style: preserve-3d;
+        }
+        .polaroid-wrapper.flipped .polaroid-inner { transform: rotateY(180deg); }
+        .polaroid-front, .polaroid-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: white;
+            padding: 10px; display: flex; flex-direction: column;
+        }
+        .polaroid-front img {
+            width: 100%; height: 85%; object-fit: cover; border-radius: 8px; margin-top: 0 !important;
+        }
+        .polaroid-front .photo-caption {
+            height: 15%; display: flex; align-items: center; justify-content: center;
+            font-size: 13px; color: #888; font-family: "Kaiti", "楷体", serif; letter-spacing: 1px;
+        }
+        .polaroid-back {
+            transform: rotateY(180deg); background: #fff0f5; padding: 25px;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            font-size: 15px; line-height: 1.8; color: #ff4d6d; font-weight: 500; text-align: left;
+        }
+
+        /* --- 投递小纸条（留言箱）样式 --- */
+        .mailbox-card {
+            background: white; border-radius: 20px; padding: 25px;
+            margin: 0 20px 20px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center; position: relative; z-index: 3;
+        }
+        .mailbox-title { font-size: 16px; color: #ff4d6d; font-weight: bold; margin-bottom: 10px; }
+        .mailbox-desc { font-size: 12px; color: #888; margin-bottom: 15px; }
+        .mailbox-input {
+            width: 100%; height: 80px; padding: 12px; border: 1px solid #ffe4e8;
+            border-radius: 12px; resize: none; font-size: 14px; font-family: inherit;
+            background: #fffafb; color: #555; outline: none; transition: border-color 0.3s;
+        }
+        .mailbox-input:focus { border-color: #ff4d6d; }
+        .mailbox-btn {
+            background: #ff4d6d; color: white; border: none; padding: 10px 25px;
+            border-radius: 30px; font-size: 14px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 77, 109, 0.3); transition: transform 0.2s;
+            margin-top: 15px; width: 100%;
+        }
+        .mailbox-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <div id="sakura-container" class="sakura-container"></div>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Dear 玥玥大王</h1>
+            <p>即使世界荒芜，我们也是彼此的绿洲</p>
+        </div>
+    </div>
+
+    <div class="timer-card">
+        <h2>相爱进行时</h2>
+        <div class="time-box">
+            <div class="time-item"><span class="time-num" id="days">0</span><span class="time-label">天</span></div>
+            <div class="time-item"><span class="time-num" id="hours">0</span><span class="time-label">时</span></div>
+            <div class="time-item"><span class="time-num" id="mins">0</span><span class="time-label">分</span></div>
+            <div class="time-item"><span class="time-num" id="secs">0</span><span class="time-label">秒</span></div>
+        </div>
+    </div>
+
+    <div class="game-box">
+        <div class="game-title">🎁 专属盲盒：抽取今日份想念</div>
+        <button class="game-btn" id="drawBtn">点我抽取</button>
+        <div class="game-result" id="resultText">（准备好接收惊喜了吗？）</div>
+    </div>
+
+    <div class="audio-container">
+        <audio controls id="bgMusic">
+            <source src="our-song.mp3" type="audio/mpeg">
+            您的浏览器不支持音频播放。
+        </audio>
+    </div>
+
+    <div class="mailbox-card">
+        <div class="mailbox-title">📮 投递小纸条</div>
+        <div class="mailbox-desc">有什么悄悄话想对我说？写下来丢进箱子吧！</div>
+        <form name="love-notes" method="POST" data-netlify="true">
+            <textarea name="message" class="mailbox-input" placeholder="比如：今天的多啦A梦真好看..." required></textarea>
+            <button type="submit" class="mailbox-btn">悄悄投递</button>
+        </form>
+    </div>
+
+    <div class="section-title">我们的精神角落</div>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-date">2025年6月27日</div>
+            <div class="timeline-content">
+                我们正式在一起啦！这是专属我们网站上线的第一天，未来的每一天我都想和你一起记录。❤️
+                
+                <div class="polaroid-wrapper" onclick="this.classList.toggle('flipped')">
+                    <div class="polaroid-inner">
+                        <div class="polaroid-front">
+                            <img src="photo1.jpg" alt="我们的合照">
+                            <div class="photo-caption">👆 点击翻转看看</div>
+                        </div>
+                        <div class="polaroid-back">
+                            那天的我们，一起看了多啦a梦电影，还一起散步。<br><br>
+                            散步的时候，你在我身边，我只觉得世界很安静，这一刻真好。❤️
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 计时器逻辑 ---
+        const startDate = new Date(2025, 5, 27, 0, 0, 0); 
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / 1000 / 60) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('days').innerText = days;
+                document.getElementById('hours').innerText = hours.toString().padStart(2, '0');
+                document.getElementById('mins').innerText = mins.toString().padStart(2, '0');
+                document.getElementById('secs').innerText = secs.toString().padStart(2, '0');
+            } else {
+                document.getElementById('days').innerText = 0;
+                document.getElementById('hours').innerText = '00';
+                document.getElementById('mins').innerText = '00';
+                document.getElementById('secs').innerText = '00';
+            }
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // --- 盲盒小游戏逻辑 ---
+        const messages = [
+            "今天也要开心哦，玥大王！",
+            "看到这行字的时候，我正在想你。🥰",
+            "还记得我们第一次在网吧包夜的那个夜晚吗？",
+            "你是我平淡生活里的一束光！✨",
+            "下次见面带你去吃好吃的~",
+            "抱一个！₍ᐢ. .ᐢ₎",
+            "遇见你，是我这辈子最幸运的事。"
+        ];
+        
+        const drawBtn = document.getElementById('drawBtn');
+        const resultText = document.getElementById('resultText');
+
+        drawBtn.addEventListener('click', function() {
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            resultText.style.opacity = 0;
+            setTimeout(() => {
+                resultText.innerText = "✨ " + messages[randomIndex] + " ✨";
+                resultText.style.opacity = 1;
+                resultText.style.transition = "opacity 0.5s";
+            }, 150);
+        });
+
+        // --- 樱花飘落特效逻辑 ---
+        function createSakura() {
+            const container = document.getElementById('sakura-container');
+            const sakura = document.createElement('div');
+            sakura.classList.add('sakura');
+
+            const size = Math.random() * 10 + 10;
+            sakura.style.width = `${size}px`;
+            sakura.style.height = `${size}px`;
+
+            const startPosX = Math.random() * window.innerWidth;
+            sakura.style.left = `${startPosX}px`;
+            sakura.style.top = `-20px`; 
+
+            const duration = Math.random() * 5 + 5;
+            container.appendChild(sakura);
+
+            let start = null;
+            function animate(timestamp) {
+                if (!start) start = timestamp;
+                const progress = timestamp - start;
+                
+                const fallDistance = (progress / (duration * 1000)) * window.innerHeight * 1.2; 
+                const swayOffset = Math.sin(progress / 500) * 30; 
+                const rotation = (progress / 10) % 360;
+
+                sakura.style.transform = `translate(${swayOffset}px, ${fallDistance}px) rotate(${rotation}deg)`;
+
+                if (progress < duration * 1000) {
+                    requestAnimationFrame(animate);
+                } else {
+                    sakura.remove();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        setInterval(createSakura, 300);
+    </script>
+
+</body>
+</html>
